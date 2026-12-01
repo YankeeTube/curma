@@ -1,0 +1,297 @@
+.curma-catalog {
+	--curma-ink: #202332;
+	--curma-muted: #5f6175;
+	--curma-subtle: #9ca3af;
+	--curma-line: #e5e7eb;
+	--curma-paper: #ffffff;
+	--curma-wash: #f4f4f5;
+	--curma-accent-default: #4f46e5;
+	color: var(--curma-ink);
+	font-family:
+		Pretendard,
+		-apple-system,
+		BlinkMacSystemFont,
+		system-ui,
+		'Malgun Gothic',
+		sans-serif;
+	line-height: 1.5;
+	text-rendering: optimizeLegibility;
+}
+
+.dark .curma-catalog,
+.curma-catalog[data-theme='dark'] {
+	--curma-ink: #e8e8e8;
+	--curma-muted: #a1a1aa;
+	--curma-subtle: #7b7b83;
+	--curma-line: #27272a;
+	--curma-paper: #161718;
+	--curma-wash: #1e1f21;
+	--curma-accent-default: #fde047;
+}
+
+.curma-catalog *,
+.curma-catalog *::before,
+.curma-catalog *::after {
+	box-sizing: border-box;
+}
+
+.curma-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 0 var(--curma-gutter, 0px) 16px;
+}
+
+.curma-filters button {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	border: 1px solid var(--curma-line);
+	border-radius: 999px;
+	padding: 6px 12px;
+	background: var(--curma-paper);
+	color: var(--curma-muted);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+	cursor: pointer;
+	transition:
+		background-color 150ms,
+		border-color 150ms,
+		color 150ms;
+}
+
+.curma-filters button:hover {
+	border-color: #a1a1aa;
+}
+
+.curma-filters button[aria-pressed='true'] {
+	border-color: var(--curma-ink);
+	background: var(--curma-ink);
+	color: var(--curma-paper);
+}
+
+.curma-filters button:focus-visible {
+	outline: 2px solid var(--curma-accent, var(--curma-accent-default));
+	outline-offset: 2px;
+}
+
+.curma-filters button span {
+	margin-left: 2px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.55;
+}
+
+.curma-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.curma-list li {
+	border-bottom: 1px solid var(--curma-line);
+}
+
+.curma-list li:last-child {
+	border-bottom: 0;
+}
+
+.curma-list li[hidden] {
+	display: none !important;
+}
+
+.curma-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 24px var(--curma-gutter, 0px);
+	border-radius: 12px;
+	color: inherit;
+	text-decoration: none;
+	transition: background-color 150ms;
+}
+
+.curma-item:hover {
+	background: var(--curma-wash);
+}
+
+.curma-item:focus-visible {
+	outline: 2px solid var(--curma-accent, var(--curma-accent-default));
+	outline-offset: 2px;
+}
+
+.curma-copy {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.curma-name {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.curma-item:hover .curma-name {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.curma-desc {
+	color: var(--curma-muted);
+	font-size: 14px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	word-break: keep-all;
+}
+
+.curma-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+	color: var(--curma-subtle);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.curma-category {
+	color: var(--curma-accent, var(--curma-accent-default));
+	font-weight: 600;
+}
+
+.curma-sep {
+	color: var(--curma-subtle);
+}
+
+.curma-domain {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.curma-out {
+	margin-left: 2px;
+	font-size: 12px;
+}
+
+.curma-media {
+	display: grid;
+	flex: 0 0 120px;
+	width: 120px;
+	height: 120px;
+	place-items: center;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var(--curma-wash);
+}
+
+.curma-cover {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 180ms;
+}
+
+.curma-item:hover .curma-cover {
+	transform: scale(1.03);
+}
+
+.curma-icon {
+	display: block;
+	width: 48px;
+	height: 48px;
+	object-fit: contain;
+}
+
+.curma-media[data-tone='indigo'] {
+	background: #eef2ff;
+}
+.curma-media[data-tone='violet'] {
+	background: #f3edff;
+}
+.curma-media[data-tone='rose'] {
+	background: #fff1f2;
+}
+.curma-media[data-tone='cyan'] {
+	background: #e6f8fb;
+}
+.curma-media[data-tone='green'] {
+	background: #eef6ed;
+}
+.curma-media[data-tone='blue'] {
+	background: #eef4ff;
+}
+.curma-media[data-tone='amber'] {
+	background: #fff7e8;
+}
+
+.dark .curma-media[data-tone='indigo'] {
+	background: #1e2140;
+}
+.dark .curma-media[data-tone='violet'] {
+	background: #2a1f3d;
+}
+.dark .curma-media[data-tone='rose'] {
+	background: #3a1f24;
+}
+.dark .curma-media[data-tone='cyan'] {
+	background: #173238;
+}
+.dark .curma-media[data-tone='green'] {
+	background: #1c2e1f;
+}
+.dark .curma-media[data-tone='blue'] {
+	background: #1b263d;
+}
+.dark .curma-media[data-tone='amber'] {
+	background: #342c1a;
+}
+
+@media (max-width: 639px) {
+	.curma-item {
+		flex-direction: column-reverse;
+		align-items: stretch;
+		gap: 16px;
+		padding: 20px var(--curma-gutter, 0px);
+	}
+
+	.curma-media {
+		width: 100%;
+		height: auto;
+		flex-basis: auto;
+		aspect-ratio: 16 / 9;
+	}
+
+	.curma-icon {
+		width: 44px;
+		height: 44px;
+	}
+
+	.curma-name {
+		font-size: 16px;
+	}
+
+	.curma-desc {
+		font-size: 13px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.curma-item,
+	.curma-cover,
+	.curma-filters button {
+		transition: none;
+	}
+
+	.curma-item:hover .curma-cover {
+		transform: none;
+	}
+}

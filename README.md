@@ -9,7 +9,10 @@
 - `src/routes/+layout.svelte`: 공통 헤더와 푸터
 - `src/routes/layout.css`: 반응형 레이아웃과 테마
 - `src/lib/components/Ad.svelte`: 상단 배너와 사이드 광고
-- `src/lib/components/Maps.svelte`: 우측 이환·몬길 맵스 홍보 카드
+- `src/lib/components/Maps.svelte`: 우측 게임 서비스 스포트라이트
+- `src/lib/game-cards.ts`: 맵스·덱빌더·에셋 카드의 중앙 데이터
+- `src/lib/components/GameSpotlight.svelte`: 한 장씩 노출하는 카드 렌더러
+- `static/games.js`: 스포트라이트 위젯의 random/loop 런타임
 - `src/lib/client/adsense.ts`: 표시된 광고의 중복 없는 초기화
 - `static/ads.txt`: 메이플커마와 동일한 AdSense 게시자 설정
 - `wrangler.jsonc`: Cloudflare 배포 설정
@@ -45,5 +48,106 @@ Worker 스크립트 없이 Cloudflare Static Assets가 파일을 직접 제공�
 배포 후 Cloudflare에서 `curma.cc` 도메인을 연결해 주세요. canonical과 sitemap은 `https://curma.cc/`를 기준으로 작성되어 있습니다.
 
 광고는 기존 메이플커마·던파커마의 게시자(`ca-pub-9888197614457245`)와 슬롯을 사용합니다. 헤더 아래에는 90px 배너(`1878597845`), 화면 폭 1084px 이상에서는 왼쪽에 300×600(`1365083446`)과 300×250(`1878597845`) 광고를 표시합니다. 개발 모드에서는 광고를 요청하지 않습니다. 숨겨진 사이드 광고는 표시될 때 한 번만 초기화합니다. 실제 광고 송출은 AdSense의 사이트 승인 및 광고 제공 상태에 따라 달라집니다.
+
+## 서비스 카탈로그 중앙 제공
+
+서비스 목록은 `src/lib/services.ts`에서 한 번만 관리합니다. curma는 이 데이터를 여러 형태로 제공합니다.
+
+- `GET /embed/services/{locale}`: 서버에서 렌더링된 HTML 조각 (SEO/백링크용, `noindex`)
+- `GET /services.json`: 구조화된 데이터 (다른 도구/스크립트용)
+- `GET /embed.js`: HTML 조각을 최신 상태로 갱신하고 카테고리 필터·영상 재생을 붙이는 런타임 스크립트
+- `src/lib/components/ServiceCatalog.svelte`: HTML 조각이 사용하는 렌더러
+- `src/lib/components/catalog.css`: 소비 프로젝트에 그대로 주입되는 카탈로그 스타일
+- `static/game-covers/`: tlnd.cc 메인 게임 서비스 배너에서 사용하는 이미지·영상
+
+### 소비 프로젝트에서 사용
+
+빌드할 때 HTML 조각을 가져와 초기 HTML에 넣으면 검색엔진이 실제 링크를 볼 수 있습니다.
+
+```ts
+// src/routes/.../+page.server.ts
+export const prerender = true;
+
+export async function load({ fetch }) {
+	const response = await fetch('https://curma.cc/embed/services/ko');
+	return { curmaCatalog: await response.text() };
+}
+```
+
+```svelte
+<script lang="ts">
+	let { data } = $props();
+</script>
+
+<div data-curma-services data-src="https://curma.cc/embed/services/ko">
+	{@html data.curmaCatalog}
+</div>
+
+<svelte:head>
+	<script src="https://curma.cc/embed.js" defer></script>
+</svelte:head>
+```
+
+`embed.js`는 같은 HTML 조각을 다시 가져와 서비스 ID 기준으로 카드를 추가·수정·삭제합니다. 전체를 다시 그리지 않으므로 기존 DOM 상태와 스크롤이 유지됩니다. 실패하면 빌드 시점의 HTML을 그대로 사용합니다.
+
+카테고리 필터와 영상 재생은 `embed.js`가 처리합니다. 서비스가 추가되거나 문구가 바뀌면 curma만 배포하면 되고, 소비 프로젝트는 다음 빌드에서 SEO용 HTML이 갱신됩니다. 런타임에는 즉시 반영됩니다.
+
+스타일은 `.curma-catalog` 아래로 스코프되어 있고, `--curma-gutter`, `--curma-accent` 등 CSS 변수로 여백·강조색을 조정할 수 있습니다. 다크 모드는 `.dark` 조상 클래스 또는 `.curma-catalog[data-theme='dark']`로 전환합니다. HTML 조각에 `<style>`이 포함되므로 엄격한 CSP를 쓰는 프로젝트는 `style-src`에 `'unsafe-inline'` 또는 nonce 허용이 필요합니다. `embed.js`와 런타임 갱신을 쓰려면 `script-src`와 `connect-src`에 `https://curma.cc`를 추가하세요.
+
+## 게임 스포트라이트 위젯
+
+`/embed/games`는 맵스·덱빌더·에셋 카드 중 한 장만 보여주는 HTML 조각입니다. 빈 컨테이너에 `data-src`를 지정하면 `games.js`가 조각을 주입하고, 이미 조각이 들어 있으면 그대로 사용합니다.
+
+curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
+
+```svelte
+<script lang="ts">
+	import GameSpotlight from '#lib/components/GameSpotlight.svelte';
+</script>
+
+<GameSpotlight mode="random" interval={5000} />
+```
+
+현재 curma 메인 사이드바는 `src/lib/components/Maps.svelte`에서 `mode = 'loop'`로 적용되어 있습니다. `'random'`으로 바꾸면 방문할 때마다 무작위 카드로 시작하고, 이후에도 무작위로 바뀝니다.
+
+```html
+<div
+	data-curma-games
+	data-src="https://curma.cc/embed/games"
+	data-mode="loop"
+	data-interval="5000"
+></div>
+<script src="https://curma.cc/games.js" defer></script>
+```
+
+- `data-mode="loop"`(기본): 카드 순서대로 순환합니다.
+- `data-mode="random"`: 매번 다른 카드를 무작위로 선택합니다.
+- `data-interval`: 전환 간격(ms)입니다. 기본 `5000`, 최소 `1000`입니다. `0`이면 자동 전환 없이 한 장만 보여주며, `random`이면 페이지를 열 때마다 무작위로 한 장을 고릅니다.
+- 전환 전 카드 테두리가 현재 카드 색으로 한 바퀴 채워지고, 채워지면 다음 카드가 오른쪽에서 왼쪽으로 밀려오며 전환됩니다.
+- 기본 크기는 폭 `240px`, 높이 `260px`입니다.
+- 마우스 오버·포커스, 화면 밖, 탭 비활성, `prefers-reduced-motion`에서는 자동 전환을 멈춥니다.
+- 카드 내용은 `src/lib/game-cards.ts`에서 관리합니다.
+
+검색엔진과 JS 없는 환경을 위해 빌드 시 HTML 조각을 직접 넣을 수도 있습니다. 이 경우 첫 카드가 보이고, `games.js`가 나머지 카드를 순환시킵니다.
+
+```ts
+// src/routes/.../+page.server.ts
+export async function load({ fetch }) {
+	const response = await fetch('https://curma.cc/embed/games');
+	return { curmaGames: await response.text() };
+}
+```
+
+```svelte
+<div data-curma-games data-src="https://curma.cc/embed/games" data-mode="random">
+	{@html data.curmaGames}
+</div>
+
+<svelte:head>
+	<script src="https://curma.cc/games.js" defer></script>
+</svelte:head>
+```
+
+위젯 스타일은 HTML 조각에 포함되며 `.curma-games` 아래로 스코프됩니다. 다크 모드는 `.dark` 조상 클래스 또는 `.curma-games[data-theme='dark']`로 전환합니다. CORS는 `/embed/games`와 `/games.js` 모두 허용되어 있습니다.
 
 공식 문서: [SvelteKit SSG](https://svelte.dev/docs/kit/adapter-static), [Cloudflare Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Wrangler CPU 설정](https://developers.cloudflare.com/workers/wrangler/configuration/#limits).

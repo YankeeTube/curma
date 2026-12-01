@@ -1,0 +1,233 @@
+<script lang="ts">
+	import { asset } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { visibleGameCards, type GameCard } from '#lib/game-cards.js';
+	import './games.css';
+
+	type Mode = 'all' | 'loop' | 'random';
+
+	let {
+		cards = visibleGameCards,
+		mode = 'all',
+		interval = 5000,
+		start = 0,
+		base = ''
+	}: {
+		cards?: GameCard[];
+		mode?: Mode;
+		interval?: number;
+		start?: number;
+		base?: string;
+	} = $props();
+
+	let current = $state(0);
+	let leaving = $state<number | null>(null);
+	let paused = $state(false);
+	let inView = $state(true);
+	let docHidden = $state(false);
+	let reduced = $state(false);
+	let root = $state<HTMLElement | null>(null);
+	let slideTimer: ReturnType<typeof setTimeout> | null = null;
+
+	const SLIDE_MS = 400;
+	const rotating = $derived(mode !== 'all' && cards.length > 1);
+	const delay = $derived(Math.max(1000, interval));
+	const activeCard = $derived(cards[current]);
+
+	function advance(): void {
+		if (!rotating || interval <= 0) return;
+		leaving = current;
+		current = mode === 'random' ? pickRandom(current) : (current + 1) % cards.length;
+		if (slideTimer) clearTimeout(slideTimer);
+		slideTimer = setTimeout(() => {
+			leaving = null;
+			slideTimer = null;
+		}, SLIDE_MS);
+	}
+
+	function media(path: string | undefined): string {
+		if (!path) return '';
+		if (/^https?:\/\//.test(path)) return path;
+		if (base) return `${base.replace(/\/$/, '')}/${path.replace(/^\/+/, '')}`;
+		return asset(path as Parameters<typeof asset>[0]);
+	}
+
+	function pickRandom(exclude: number): number {
+		if (cards.length < 2) return 0;
+		let next = exclude;
+		while (next === exclude) next = Math.floor(Math.random() * cards.length);
+		return next;
+	}
+
+	function resume(): void {
+		paused = false;
+	}
+
+	onMount(() => {
+		if (start > 0) current = Math.max(0, Math.min(start, cards.length - 1));
+		if (mode === 'random') current = Math.floor(Math.random() * cards.length);
+
+		const motion = matchMedia('(prefers-reduced-motion: reduce)');
+		const onMotion = () => {
+			reduced = motion.matches;
+		};
+		reduced = motion.matches;
+		motion.addEventListener?.('change', onMotion);
+
+		const onVisibility = () => {
+			docHidden = document.hidden;
+		};
+		document.addEventListener('visibilitychange', onVisibility);
+		onVisibility();
+
+		let observer: IntersectionObserver | undefined;
+		if (root && 'IntersectionObserver' in window) {
+			observer = new IntersectionObserver(
+				([entry]) => {
+					inView = entry?.isIntersecting ?? true;
+				},
+				{ rootMargin: '80px' }
+			);
+			observer.observe(root);
+		}
+
+		return () => {
+			motion.removeEventListener?.('change', onMotion);
+			document.removeEventListener('visibilitychange', onVisibility);
+			observer?.disconnect();
+			if (slideTimer) clearTimeout(slideTimer);
+		};
+	});
+
+	$effect(() => {
+		if (!root) return;
+		const activeIndex = current;
+		const play = !reduced && !docHidden && inView;
+		root.querySelectorAll<HTMLElement>('[data-cg-card]').forEach((card) => {
+			const active = mode === 'all' || card.getAttribute('data-cg-index') === String(activeIndex);
+			card.querySelectorAll('video').forEach((video) => {
+				if (active && play) void video.play().catch(() => {});
+				else video.pause();
+			});
+		});
+	});
+</script>
+
+<div
+	class="curma-games"
+	role="group"
+	aria-label="게임 서비스"
+	data-curma-games-root
+	data-mode={mode}
+	data-interval={interval}
+	data-paused={paused || !inView || docHidden || reduced ? 'true' : 'false'}
+	data-progress={rotating && interval > 0 && !reduced ? 'on' : 'off'}
+	style={`--cg-ring: ${activeCard?.ring ?? '#b4c7df'}; --cg-radius: ${activeCard?.kind === 'map' ? '16px' : '12px'}; --cg-duration: ${delay}ms`}
+	bind:this={root}
+	onpointerenter={() => (paused = true)}
+	onpointerleave={resume}
+	onfocusin={() => (paused = true)}
+	onfocusout={(event) => {
+		const next = event.relatedTarget;
+		if (!(next instanceof Node) || !root?.contains(next)) resume();
+	}}
+>
+	{#if rotating && interval > 0 && !reduced}
+		{#key current}
+			<span class="cg-progress" aria-hidden="true" onanimationend={advance}></span>
+		{/key}
+	{/if}
+
+	{#each cards as card, index (card.id)}
+		{@const active = mode === 'all' || index === current}
+		{@const shown = mode === 'all' || active || index === leaving}
+		{@const departing = mode !== 'all' && index === leaving}
+		{#if card.kind === 'map'}
+			<!-- Every service destination is an absolute external URL. -->
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a
+				class="cg-map"
+				data-map={card.id}
+				data-cg-card
+				data-cg-id={card.id}
+				data-cg-index={index}
+				data-cg-ring={card.ring}
+				data-cg-radius="16px"
+				data-cg-active={active}
+				data-cg-leaving={departing}
+				href={card.link}
+				target="_blank"
+				rel="external noopener noreferrer"
+				aria-label={`${card.name} 새 탭에서 열기`}
+				aria-hidden={departing}
+				tabindex={departing ? -1 : undefined}
+				hidden={!shown}
+			>
+				<span class="cg-cover">
+					<img class="cg-art" src={media(card.image)} alt="" decoding="async" />
+					<span class="cg-scrim"></span>
+					<span class="cg-badge">{card.badge}</span>
+					<strong class="cg-caption">{card.name}</strong>
+				</span>
+				<span class="cg-body">
+					<span class="cg-copy">{card.copy}</span>
+					<span class="cg-action"
+						>지도 열기<svg viewBox="0 0 24 24" aria-hidden="true"
+							><path d="M5 12h14m-5-5 5 5-5 5" /></svg
+						></span
+					>
+				</span>
+			</a>
+		{:else}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a
+				class="cg-feature"
+				data-cg-card
+				data-cg-id={card.id}
+				data-cg-index={index}
+				data-cg-ring={card.ring}
+				data-cg-radius="12px"
+				data-cg-active={active}
+				data-cg-leaving={departing}
+				href={card.link}
+				target="_blank"
+				rel="external noopener noreferrer"
+				aria-label={`${card.name} 새 탭에서 열기`}
+				aria-hidden={departing}
+				tabindex={departing ? -1 : undefined}
+				style={`--accent: ${card.accent}; --panel: ${card.panel}`}
+				hidden={!shown}
+			>
+				<span class="cg-name">
+					<span class="cg-label">{card.name}</span>
+					<span class="cg-arrow" aria-hidden="true">↗</span>
+				</span>
+				{#if card.video}
+					<video
+						class="cg-media"
+						src={media(card.video)}
+						poster={media(card.image)}
+						autoplay={mode === 'all' || active}
+						preload={active ? 'auto' : 'none'}
+						muted
+						loop
+						playsinline
+						aria-hidden="true"
+					></video>
+				{:else}
+					<span class="cg-media cg-picture" style={`--image: url("${media(card.image)}")`}>
+						<img src={media(card.image)} alt="" decoding="async" />
+					</span>
+				{/if}
+				<span class="cg-feature-body">
+					{#if !card.inline}
+						<span class="cg-detail">{card.detail}</span>
+					{/if}
+					<span class={['cg-feature-action', card.inline && 'cg-wide']}>
+						{card.inline ? card.detail : card.action}
+					</span>
+				</span>
+			</a>
+		{/if}
+	{/each}
+</div>
