@@ -4,19 +4,21 @@
 	import { visibleGameCards, type GameCard } from '#lib/game-cards.js';
 	import './games.css';
 
-	type Mode = 'all' | 'loop' | 'random';
+	type Mode = 'all' | 'loop' | 'random' | 'single';
 
 	let {
 		cards = visibleGameCards,
 		mode = 'all',
 		interval = 5000,
 		start = 0,
+		exclude = [],
 		base = ''
 	}: {
 		cards?: GameCard[];
 		mode?: Mode;
 		interval?: number;
 		start?: number;
+		exclude?: string[];
 		base?: string;
 	} = $props();
 
@@ -30,7 +32,13 @@
 	let slideTimer: ReturnType<typeof setTimeout> | null = null;
 
 	const SLIDE_MS = 400;
-	const rotating = $derived(mode !== 'all' && cards.length > 1);
+	const excluded = $derived(new Set(exclude));
+	const randomPool = $derived(
+		cards.map((_, index) => index).filter((index) => !excluded.has(cards[index].id))
+	);
+	const rotating = $derived(
+		(mode === 'loop' && cards.length > 1) || (mode === 'random' && randomPool.length > 1)
+	);
 	const delay = $derived(Math.max(1000, interval));
 	const activeCard = $derived(cards[current]);
 
@@ -52,10 +60,11 @@
 		return asset(path as Parameters<typeof asset>[0]);
 	}
 
-	function pickRandom(exclude: number): number {
-		if (cards.length < 2) return 0;
-		let next = exclude;
-		while (next === exclude) next = Math.floor(Math.random() * cards.length);
+	function pickRandom(skip: number): number {
+		const pool = randomPool.length ? randomPool : cards.map((_, index) => index);
+		if (pool.length < 2) return pool[0] ?? 0;
+		let next = skip;
+		while (next === skip) next = pool[Math.floor(Math.random() * pool.length)];
 		return next;
 	}
 
@@ -65,7 +74,7 @@
 
 	onMount(() => {
 		if (start > 0) current = Math.max(0, Math.min(start, cards.length - 1));
-		if (mode === 'random') current = Math.floor(Math.random() * cards.length);
+		if (mode === 'random') current = pickRandom(-1);
 
 		const motion = matchMedia('(prefers-reduced-motion: reduce)');
 		const onMotion = () => {

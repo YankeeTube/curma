@@ -68,6 +68,22 @@
 	pointer-events: none;
 }
 
+.curma-games[data-mode='single'] {
+	height: 260px;
+	overflow: hidden;
+	border-radius: var(--cg-radius, 16px);
+	background: var(--cg-paper);
+}
+
+.curma-games[data-mode='single'] [data-cg-card] {
+	position: absolute;
+	inset: 0;
+}
+
+.curma-games[data-mode='single'] [data-cg-card][data-cg-active='true'] {
+	z-index: 2;
+}
+
 .cg-progress {
 	position: absolute;
 	inset: 0;

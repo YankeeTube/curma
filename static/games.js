@@ -33,10 +33,11 @@
 		});
 	}
 
-	function randomIndex(length, current) {
-		if (length < 2) return 0;
+	function randomFromPool(pool, current) {
+		if (!pool.length) return current;
+		if (pool.length < 2) return pool[0];
 		var next = current;
-		while (next === current) next = Math.floor(Math.random() * length);
+		while (next === current) next = pool[Math.floor(Math.random() * pool.length)];
 		return next;
 	}
 
@@ -47,7 +48,9 @@
 		if (bound) bound.add(host);
 
 		var mode = host.getAttribute('data-mode') || root.getAttribute('data-mode') || 'loop';
-		if (mode !== 'all' && mode !== 'loop' && mode !== 'random') mode = 'loop';
+		if (mode !== 'all' && mode !== 'loop' && mode !== 'random' && mode !== 'single') {
+			mode = 'loop';
+		}
 
 		var interval = parseInt(
 			host.getAttribute('data-interval') || root.getAttribute('data-interval') || '5000',
@@ -62,8 +65,39 @@
 		var ring = root.querySelector(RING);
 		var leaveTimer = null;
 		var SLIDE = 400;
+		var excludeAttr = host.getAttribute('data-exclude') || root.getAttribute('data-exclude') || '';
+		var excluded = {};
+		excludeAttr.split(/[,-]/).forEach(function (id) {
+			id = id.trim();
+			if (id) excluded[id] = true;
+		});
+		var pool = [];
+		for (var excludeIndex = 0; excludeIndex < cards.length; excludeIndex++) {
+			if (!excluded[cards[excludeIndex].getAttribute('data-cg-id')]) pool.push(excludeIndex);
+		}
+		if (!pool.length) {
+			for (var fallbackIndex = 0; fallbackIndex < cards.length; fallbackIndex++) {
+				pool.push(fallbackIndex);
+			}
+		}
+		var cardId = host.getAttribute('data-card') || root.getAttribute('data-card') || '';
+		var startIndex = 0;
+		if (mode === 'random') {
+			startIndex = randomFromPool(pool, -1);
+		} else if (mode === 'single') {
+			if (cardId === 'random') {
+				startIndex = randomFromPool(pool, -1);
+			} else if (cardId) {
+				for (var cardIndex = 0; cardIndex < cards.length; cardIndex++) {
+					if (cards[cardIndex].getAttribute('data-cg-id') === cardId) {
+						startIndex = cardIndex;
+						break;
+					}
+				}
+			}
+		}
 		var state = {
-			index: mode === 'random' ? randomIndex(cards.length, -1) : 0,
+			index: startIndex,
 			visible: true,
 			paused: false
 		};
@@ -81,7 +115,9 @@
 			return;
 		}
 
-		var progress = interval > 0 && cards.length > 1;
+		var progress =
+			interval > 0 &&
+			((mode === 'loop' && cards.length > 1) || (mode === 'random' && pool.length > 1));
 		root.setAttribute('data-progress', progress ? 'on' : 'off');
 		root.style.setProperty('--cg-duration', (progress ? interval : 5000) + 'ms');
 
@@ -146,7 +182,7 @@
 			var previous = state.index;
 			state.index =
 				mode === 'random'
-					? randomIndex(cards.length, state.index)
+					? randomFromPool(pool, state.index)
 					: (state.index + 1) % cards.length;
 			setActive(state.index, true, previous);
 			if (leaveTimer) clearTimeout(leaveTimer);

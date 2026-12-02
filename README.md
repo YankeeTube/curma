@@ -105,7 +105,7 @@ curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
 	import GameSpotlight from '#lib/components/GameSpotlight.svelte';
 </script>
 
-<GameSpotlight mode="random" interval={5000} />
+<GameSpotlight mode="random" interval={5000} exclude={['nte', 'mongil']} />
 ```
 
 현재 curma 메인 사이드바는 `src/lib/components/Maps.svelte`에서 `mode = 'loop'`로 적용되어 있습니다. `'random'`으로 바꾸면 방문할 때마다 무작위 카드로 시작하고, 이후에도 무작위로 바뀝니다.
@@ -122,6 +122,9 @@ curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
 
 - `data-mode="loop"`(기본): 카드 순서대로 순환합니다.
 - `data-mode="random"`: 매번 다른 카드를 무작위로 선택합니다.
+- `data-mode="single"`: 로테이션 없이 한 장만 고정 노출합니다. `data-card="azure"`처럼 카드 ID를 지정하거나 `data-card="random"`으로 한 장을 무작위 선택합니다.
+- `data-card`: `single` 모드에서 사용할 카드 ID입니다. `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`, `random`을 지원합니다.
+- `data-exclude`: `random` 또는 `single`의 랜덤 선택에서 제외할 카드 ID입니다. 쉼표로 구분합니다. 예: `data-exclude="nte,mongil"`
 - `data-interval`: 전환 간격(ms)입니다. 기본 `5000`, 최소 `1000`입니다. `0`이면 자동 전환 없이 한 장만 보여주며, `random`이면 페이지를 열 때마다 무작위로 한 장을 고릅니다.
 - 전환 전 카드 테두리가 현재 카드 색으로 한 바퀴 채워지고, 채워지면 다음 카드가 오른쪽에서 왼쪽으로 밀려오며 전환됩니다.
 - 기본 크기는 폭 `240px`, 높이 `260px`입니다.
@@ -148,6 +151,44 @@ export async function load({ fetch }) {
 </svelte:head>
 ```
 
-위젯 스타일은 HTML 조각에 포함되며 `.curma-games` 아래로 스코프됩니다. 다크 모드는 `.dark` 조상 클래스 또는 `.curma-games[data-theme='dark']`로 전환합니다. CORS는 `/embed/games`와 `/games.js` 모두 허용되어 있습니다.
+### 단일 배너 요청
+
+특정 카드 한 장만 필요하면 `/embed/games/{id}`를 한 번 요청하면 됩니다. CSS와 카드가 함께 반환되고 `games.js`는 필요 없습니다.
+
+```ts
+const banner = await (await fetch('https://curma.cc/embed/games/azure')).text();
+```
+
+- 카드 ID: `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`
+- 응답은 HTML 조각이므로 `{@html}` 또는 innerHTML로 넣으면 됩니다.
+
+`/embed/games/random`도 같은 방식의 HTML 조각입니다. 한 번의 요청으로 무작위 카드 한 장을 반환하며 `games.js`가 필요 없습니다.
+
+```ts
+const randomBanner = await (await fetch('https://curma.cc/embed/games/random')).text();
+```
+
+`/embed/games/random/{exclude}` 경로로 제외할 카드 ID를 하이픈으로 지정할 수 있습니다. 예를 들어 `/embed/games/random/nte-mongil`은 NTE와 몬길을 제외하고 한 장을 고릅니다.
+
+- 제외 후 카드가 한 장 이상 남아야 합니다.
+- 정적 배포에서는 **빌드 시점에 한 장이 선택**됩니다. (개발 서버에서는 요청마다 선택)
+- 페이지를 열 때마다 무작위로 바꾸려면 위젯의 `single` 모드를 사용하세요.
+
+```html
+<div
+	data-curma-games
+	data-src="https://curma.cc/embed/games"
+	data-mode="single"
+	data-card="random"
+	data-exclude="nte,mongil"
+></div>
+<script src="https://curma.cc/games.js" defer></script>
+```
+
+- `data-card`에 `azure` 같은 ID를 넣으면 특정 카드 한 장만 고정 노출합니다.
+- `data-exclude`로 랜덤 후보에서 특정 카드를 뺄 수 있습니다.
+- 두 방식 모두 HTML 조각을 주입해서 사용합니다.
+
+위젯 스타일은 HTML 조각에 포함되며 `.curma-games` 아래로 스코프됩니다. 다크 모드는 `.dark` 조상 클래스 또는 `.curma-games[data-theme='dark']`로 전환합니다. CORS는 `/embed/*`와 `/games.js` 모두 허용되어 있습니다.
 
 공식 문서: [SvelteKit SSG](https://svelte.dev/docs/kit/adapter-static), [Cloudflare Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Wrangler CPU 설정](https://developers.cloudflare.com/workers/wrangler/configuration/#limits).
