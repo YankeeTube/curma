@@ -445,6 +445,135 @@
 	text-align: center;
 }
 
+.cg-expand {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	z-index: 5;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 8px;
+	border: 1px solid rgb(255 255 255 / 35%);
+	border-radius: 999px;
+	background: rgb(20 24 32 / 72%);
+	color: #fff;
+	font: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	backdrop-filter: blur(6px);
+}
+
+.cg-expand:hover {
+	background: rgb(20 24 32 / 92%);
+}
+
+.cg-expand svg {
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.cg-dialog {
+	position: fixed;
+	inset: 0;
+	width: fit-content;
+	height: fit-content;
+	max-width: none;
+	max-height: none;
+	margin: auto;
+	overflow: visible;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.cg-dialog::backdrop {
+	background: rgb(10 12 16 / 62%);
+	backdrop-filter: blur(2px);
+}
+
+.cg-dialog-panel {
+	box-sizing: border-box;
+	width: min(92vw, 820px);
+	max-height: 88dvh;
+	overflow: auto;
+	padding: 20px;
+	border-radius: 20px;
+	background: #fff;
+	color: #202632;
+	box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+	font-family:
+		Pretendard,
+		-apple-system,
+		BlinkMacSystemFont,
+		system-ui,
+		'Malgun Gothic',
+		sans-serif;
+}
+
+.cg-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.cg-dialog-head h2 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.cg-dialog-close {
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border: 0;
+	border-radius: 50%;
+	background: #f1f3f5;
+	color: #3d4450;
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.cg-dialog-close:hover {
+	background: #e5e8ec;
+}
+
+.cg-dialog-grid {
+	width: 100%;
+	grid-template-columns: repeat(auto-fit, 240px);
+	justify-content: center;
+}
+
+.cg-dialog-grid .cg-art {
+	object-fit: contain;
+}
+
+.cg-dialog-grid .cg-cover {
+	background: #202224;
+}
+
+.cg-dialog-grid .cg-scrim {
+	background: rgb(0 0 0 / 35%);
+}
+
+body:has(.cg-dialog[open]) {
+	overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.cg-map,
 	.cg-art,

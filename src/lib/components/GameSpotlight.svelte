@@ -129,6 +129,7 @@
 	data-curma-games-root
 	data-mode={mode}
 	data-interval={interval}
+	data-exclude={exclude.join(',')}
 	data-paused={paused || !inView || docHidden || reduced ? 'true' : 'false'}
 	data-progress={rotating && interval > 0 && !reduced ? 'on' : 'off'}
 	style={`--cg-ring: ${activeCard?.ring ?? '#b4c7df'}; --cg-radius: ${activeCard?.kind === 'map' ? '16px' : '12px'}; --cg-duration: ${delay}ms`}
@@ -145,6 +146,15 @@
 		{#key current}
 			<span class="cg-progress" aria-hidden="true" onanimationend={advance}></span>
 		{/key}
+	{/if}
+
+	{#if cards.length > 1 && (mode === 'loop' || mode === 'random')}
+		<button class="cg-expand" type="button" data-cg-expand aria-label="배너 전체 보기">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
+			</svg>
+			<span>펼쳐보기</span>
+		</button>
 	{/if}
 
 	{#each cards as card, index (card.id)}

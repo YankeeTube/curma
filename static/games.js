@@ -80,6 +80,77 @@
 				pool.push(fallbackIndex);
 			}
 		}
+
+		var expand = root.querySelector('[data-cg-expand]');
+		var dialog = null;
+
+		function openDialog() {
+			if (!dialog) {
+				dialog = document.createElement('dialog');
+				dialog.className = 'cg-dialog';
+
+				var panel = document.createElement('div');
+				panel.className = 'cg-dialog-panel';
+
+				var head = document.createElement('div');
+				head.className = 'cg-dialog-head';
+
+				var title = document.createElement('h2');
+				title.textContent = mode === 'random' ? '랜덤 배너 전체' : '배너 전체 보기';
+
+				var close = document.createElement('button');
+				close.type = 'button';
+				close.className = 'cg-dialog-close';
+				close.setAttribute('aria-label', '닫기');
+				close.textContent = '×';
+				head.appendChild(title);
+				head.appendChild(close);
+
+				var grid = document.createElement('div');
+				grid.className = 'curma-games cg-dialog-grid';
+
+				each(cards, function (card) {
+					var id = card.getAttribute('data-cg-id');
+					if (excluded[id]) return;
+					var clone = card.cloneNode(true);
+					clone.hidden = false;
+					clone.removeAttribute('hidden');
+					clone.removeAttribute('aria-hidden');
+					clone.removeAttribute('tabindex');
+					clone.setAttribute('data-cg-active', 'true');
+					clone.setAttribute('data-cg-leaving', 'false');
+					each(clone.querySelectorAll('video'), function (video) {
+						video.autoplay = false;
+						video.removeAttribute('autoplay');
+						video.pause();
+					});
+					grid.appendChild(clone);
+				});
+
+				panel.appendChild(head);
+				panel.appendChild(grid);
+				dialog.appendChild(panel);
+
+				close.addEventListener('click', function () {
+					dialog.close();
+				});
+				dialog.addEventListener('click', function (event) {
+					if (event.target === dialog) dialog.close();
+				});
+
+				host.appendChild(dialog);
+			}
+			if (!dialog.open) dialog.showModal();
+		}
+
+		if (expand) {
+			expand.addEventListener('click', function (event) {
+				event.preventDefault();
+				event.stopPropagation();
+				openDialog();
+			});
+		}
+
 		var cardId = host.getAttribute('data-card') || root.getAttribute('data-card') || '';
 		var startIndex = 0;
 		if (mode === 'random') {
