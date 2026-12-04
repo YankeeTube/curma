@@ -84,6 +84,13 @@
 		var expand = root.querySelector('[data-cg-expand]');
 		var dialog = null;
 
+		function onDialogKeydown(event) {
+			if (event.key !== 'Escape') return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (dialog && dialog.open) dialog.close();
+		}
+
 		function openDialog() {
 			if (!dialog) {
 				dialog = document.createElement('dialog');
@@ -137,10 +144,16 @@
 				dialog.addEventListener('click', function (event) {
 					if (event.target === dialog) dialog.close();
 				});
+				dialog.addEventListener('close', function () {
+					window.removeEventListener('keydown', onDialogKeydown, true);
+				});
 
 				host.appendChild(dialog);
 			}
-			if (!dialog.open) dialog.showModal();
+			if (!dialog.open) {
+				window.addEventListener('keydown', onDialogKeydown, true);
+				dialog.showModal();
+			}
 		}
 
 		if (expand) {
