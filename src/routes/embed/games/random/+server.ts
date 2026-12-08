@@ -9,7 +9,7 @@ export const prerender = true;
 export function GET() {
 	const card = visibleGameCards[Math.floor(Math.random() * visibleGameCards.length)];
 	const { body } = render(GameSpotlight, {
-		props: { cards: [card], mode: 'single', interval: 0, base: ORIGIN }
+		props: { cards: [card], mode: 'single', interval: 0, base: ORIGIN, locale: 'ko' }
 	});
 
 	return new Response(`<style data-curma-games-style>${gamesCss}</style>${body}`, {

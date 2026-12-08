@@ -7,7 +7,7 @@ export const prerender = true;
 
 export function GET() {
 	const { body } = render(GameSpotlight, {
-		props: { mode: 'loop', interval: 5000, base: ORIGIN }
+		props: { mode: 'loop', interval: 5000, base: ORIGIN, locale: 'ko' }
 	});
 
 	return new Response(`<style data-curma-games-style>${gamesCss}</style>${body}`, {

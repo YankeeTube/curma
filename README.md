@@ -105,8 +105,10 @@ curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
 	import GameSpotlight from '#lib/components/GameSpotlight.svelte';
 </script>
 
-<GameSpotlight mode="random" interval={5000} exclude={['nte', 'mongil']} />
+<GameSpotlight mode="random" interval={5000} exclude={['nte', 'mongil']} locale="en" />
 ```
+
+`locale`은 `ko`, `en`, `ja`, `zh`, `zh-tw`를 지원합니다. 기본값은 `ko`입니다.
 
 현재 curma 메인 사이드바는 `src/lib/components/Maps.svelte`에서 `mode = 'loop'`로 적용되어 있습니다. `'random'`으로 바꾸면 방문할 때마다 무작위 카드로 시작하고, 이후에도 무작위로 바뀝니다.
 
@@ -126,10 +128,13 @@ curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
 - `data-card`: `single` 모드에서 사용할 카드 ID입니다. `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`, `random`을 지원합니다.
 - `data-exclude`: `random` 또는 `single`의 랜덤 선택에서 제외할 카드 ID입니다. 쉼표로 구분합니다. 예: `data-exclude="nte,mongil"`
 - `data-interval`: 전환 간격(ms)입니다. 기본 `5000`, 최소 `1000`입니다. `0`이면 자동 전환 없이 한 장만 보여주며, `random`이면 페이지를 열 때마다 무작위로 한 장을 고릅니다.
+- `data-lang="en"`: 위젯 언어를 바꿉니다. `ko`, `en`, `ja`, `zh`, `zh-tw`를 지원합니다. `data-src`가 `/embed/games`면 `games.js`가 `/embed/games/en` 조각으로 다시 가져오고, `data-src`에 이미 언어가 있으면 그 값을 덮어씁니다. `data-lang`을 바꾸면 자동으로 다시 불러오며, `window.CurmaGames.refresh(host)`로 수동 갱신도 가능합니다. `data-locale`, `data-language`도 같은 별칭으로 동작합니다.
 - 전환 전 카드 테두리가 현재 카드 색으로 한 바퀴 채워지고, 채워지면 다음 카드가 오른쪽에서 왼쪽으로 밀려오며 전환됩니다.
 - 기본 크기는 폭 `240px`, 높이 `260px`입니다.
 - 마우스 오버·포커스, 화면 밖, 탭 비활성, `prefers-reduced-motion`에서는 자동 전환을 멈춥니다.
-- 카드 내용은 `src/lib/game-cards.ts`에서 관리합니다.
+- 카드 내용과 UI 문구는 `src/lib/game-cards.ts`에서 언어별로 관리합니다.
+
+언어가 있는 목록 조각은 `/embed/games/{locale}`로 요청합니다. 예: `/embed/games/en`, `/embed/games/ja`. 기존 `/embed/games`는 `ko`와 동일합니다.
 
 검색엔진과 JS 없는 환경을 위해 빌드 시 HTML 조각을 직접 넣을 수도 있습니다. 이 경우 첫 카드가 보이고, `games.js`가 나머지 카드를 순환시킵니다.
 
@@ -142,7 +147,7 @@ export async function load({ fetch }) {
 ```
 
 ```svelte
-<div data-curma-games data-src="https://curma.cc/embed/games" data-mode="random">
+<div data-curma-games data-src="https://curma.cc/embed/games" data-mode="random" data-lang="en">
 	{@html data.curmaGames}
 </div>
 
@@ -151,15 +156,19 @@ export async function load({ fetch }) {
 </svelte:head>
 ```
 
+서버에서 언어별 HTML을 미리 넣으려면 `fetch('https://curma.cc/embed/games/en')`처럼 locale 경로로 요청하세요.
+
 ### 단일 배너 요청
 
 특정 카드 한 장만 필요하면 `/embed/games/{id}`를 한 번 요청하면 됩니다. CSS와 카드가 함께 반환되고 `games.js`는 필요 없습니다.
 
 ```ts
 const banner = await (await fetch('https://curma.cc/embed/games/azure')).text();
+const bannerEn = await (await fetch('https://curma.cc/embed/games/azure/en')).text();
 ```
 
 - 카드 ID: `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`
+- 언어별 단일 배너: `/embed/games/{id}/{locale}` (예: `/embed/games/azure/en`, `/embed/games/nte/ja`)
 - 응답은 HTML 조각이므로 `{@html}` 또는 innerHTML로 넣으면 됩니다.
 
 `/embed/games/random`도 같은 방식의 HTML 조각입니다. 한 번의 요청으로 무작위 카드 한 장을 반환하며 `games.js`가 필요 없습니다.
@@ -168,7 +177,7 @@ const banner = await (await fetch('https://curma.cc/embed/games/azure')).text();
 const randomBanner = await (await fetch('https://curma.cc/embed/games/random')).text();
 ```
 
-`/embed/games/random/{exclude}` 경로로 제외할 카드 ID를 하이픈으로 지정할 수 있습니다. 예를 들어 `/embed/games/random/nte-mongil`은 NTE와 몬길을 제외하고 한 장을 고릅니다.
+`/embed/games/random/{exclude}` 경로로 제외할 카드 ID를 하이픈으로 지정할 수 있습니다. 예를 들어 `/embed/games/random/nte-mongil`은 NTE와 몬길을 제외하고 한 장을 고릅니다. 언어별 랜덤은 `/embed/games/random/{locale}` (예: `/embed/games/random/en`) 또는 `/embed/games/random/{exclude}/{locale}` (예: `/embed/games/random/nte-mongil/en`)을 사용하세요.
 
 - 제외 후 카드가 한 장 이상 남아야 합니다.
 - 정적 배포에서는 **빌드 시점에 한 장이 선택**됩니다. (개발 서버에서는 요청마다 선택)
