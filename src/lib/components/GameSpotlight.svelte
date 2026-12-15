@@ -69,12 +69,24 @@
 		return asset(path as Parameters<typeof asset>[0]);
 	}
 
+	let bag: number[] = [];
+
 	function pickRandom(skip: number): number {
 		const pool = randomPool.length ? randomPool : cards.map((_, index) => index);
-		if (pool.length < 2) return pool[0] ?? 0;
-		let next = skip;
-		while (next === skip) next = pool[Math.floor(Math.random() * pool.length)];
-		return next;
+		if (!pool.length) return 0;
+		if (bag.some((index) => pool.indexOf(index) === -1)) bag = [];
+		if (!bag.length) {
+			bag = [...pool];
+			for (let i = bag.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[bag[i], bag[j]] = [bag[j], bag[i]];
+			}
+			if (bag.length > 1 && bag[0] === skip) {
+				const j = 1 + Math.floor(Math.random() * (bag.length - 1));
+				[bag[0], bag[j]] = [bag[j], bag[0]];
+			}
+		}
+		return bag.shift() as number;
 	}
 
 	function resume(): void {

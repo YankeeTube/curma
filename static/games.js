@@ -143,12 +143,32 @@
 		});
 	}
 
-	function randomFromPool(pool, current) {
-		if (!pool.length) return current;
-		if (pool.length < 2) return pool[0];
-		var next = current;
-		while (next === current) next = pool[Math.floor(Math.random() * pool.length)];
-		return next;
+	function shuffle(list) {
+		var copy = list.slice();
+		for (var i = copy.length - 1; i > 0; i--) {
+			var j = Math.floor(Math.random() * (i + 1));
+			var temp = copy[i];
+			copy[i] = copy[j];
+			copy[j] = temp;
+		}
+		return copy;
+	}
+
+	function createPicker(pool) {
+		var bag = [];
+		return function (skip) {
+			if (!pool.length) return skip;
+			if (!bag.length) {
+				bag = shuffle(pool);
+				if (bag.length > 1 && bag[0] === skip) {
+					var j = 1 + Math.floor(Math.random() * (bag.length - 1));
+					var temp = bag[0];
+					bag[0] = bag[j];
+					bag[j] = temp;
+				}
+			}
+			return bag.shift();
+		};
 	}
 
 	function dialogText(locale, mode) {
@@ -198,6 +218,7 @@
 				pool.push(fallbackIndex);
 			}
 		}
+		var pickRandom = createPicker(pool);
 
 		var expand = root.querySelector('[data-cg-expand]');
 		var dialog = null;
@@ -290,10 +311,10 @@
 		var cardId = host.getAttribute('data-card') || root.getAttribute('data-card') || '';
 		var startIndex = 0;
 		if (mode === 'random') {
-			startIndex = randomFromPool(pool, -1);
+			startIndex = pickRandom(-1);
 		} else if (mode === 'single') {
 			if (cardId === 'random') {
-				startIndex = randomFromPool(pool, -1);
+				startIndex = pickRandom(-1);
 			} else if (cardId) {
 				for (var cardIndex = 0; cardIndex < cards.length; cardIndex++) {
 					if (cards[cardIndex].getAttribute('data-cg-id') === cardId) {
@@ -388,9 +409,7 @@
 			if (!progress) return;
 			var previous = state.index;
 			state.index =
-				mode === 'random'
-					? randomFromPool(pool, state.index)
-					: (state.index + 1) % cards.length;
+				mode === 'random' ? pickRandom(state.index) : (state.index + 1) % cards.length;
 			setActive(state.index, true, previous);
 			if (leaveTimer) clearTimeout(leaveTimer);
 			leaveTimer = setTimeout(function () {
