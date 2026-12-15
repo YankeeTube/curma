@@ -83,12 +83,7 @@
 
 	let dialog = $state<HTMLDialogElement | null>(null);
 	const dialogTitle = $derived(mode === 'random' ? ui.randomTitle : ui.expandTitle);
-	const dialogEntries = $derived.by(() => {
-		const entries = cards
-			.map((card, index) => ({ card, index }))
-			.filter(({ card }) => !excluded.has(card.id));
-		return entries.length ? entries : cards.map((card, index) => ({ card, index }));
-	});
+	const dialogEntries = $derived(cards.map((card, index) => ({ card, index })));
 
 	function openDialog(): void {
 		dialog?.showModal();

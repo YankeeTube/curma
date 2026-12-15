@@ -237,8 +237,6 @@
 				grid.className = 'curma-games cg-dialog-grid';
 
 				each(cards, function (card) {
-					var id = card.getAttribute('data-cg-id');
-					if (excluded[id]) return;
 					var clone = card.cloneNode(true);
 					clone.hidden = false;
 					clone.removeAttribute('hidden');
