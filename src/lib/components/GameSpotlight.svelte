@@ -81,6 +81,27 @@
 		paused = false;
 	}
 
+	let dialog = $state<HTMLDialogElement | null>(null);
+	const dialogTitle = $derived(mode === 'random' ? ui.randomTitle : ui.expandTitle);
+	const dialogEntries = $derived.by(() => {
+		const entries = cards
+			.map((card, index) => ({ card, index }))
+			.filter(({ card }) => !excluded.has(card.id));
+		return entries.length ? entries : cards.map((card, index) => ({ card, index }));
+	});
+
+	function openDialog(): void {
+		dialog?.showModal();
+	}
+
+	function closeDialog(): void {
+		dialog?.close();
+	}
+
+	function onDialogClick(event: MouseEvent): void {
+		if (event.target === dialog) dialog?.close();
+	}
+
 	onMount(() => {
 		if (start > 0) current = Math.max(0, Math.min(start, cards.length - 1));
 		if (mode === 'random') current = pickRandom(-1);
@@ -131,6 +152,104 @@
 	});
 </script>
 
+{#snippet cardView(card: GameCard, index: number, inDialog: boolean)}
+	{@const active = inDialog || mode === 'all' || index === current}
+	{@const shown = inDialog || mode === 'all' || active || index === leaving}
+	{@const departing = !inDialog && mode !== 'all' && index === leaving}
+	{@const name = cardName(card)}
+	{#if card.kind === 'map'}
+		{@const badge = localized(card.badge, locale)}
+		{@const copy = localized(card.copy, locale)}
+		<!-- Every service destination is an absolute external URL. -->
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a
+			class="cg-map"
+			data-map={card.id}
+			data-cg-card
+			data-cg-id={card.id}
+			data-cg-index={index}
+			data-cg-ring={card.ring}
+			data-cg-radius="16px"
+			data-cg-active={active}
+			data-cg-leaving={departing}
+			href={card.link}
+			target="_blank"
+			rel="external noopener noreferrer"
+			aria-label={`${name} ${ui.openNewTab}`}
+			aria-hidden={departing}
+			tabindex={departing ? -1 : undefined}
+			hidden={!shown}
+		>
+			<span class="cg-cover">
+				<img class="cg-art" src={media(card.image)} alt="" decoding="async" />
+				<span class="cg-scrim"></span>
+				<span class="cg-badge">{badge}</span>
+				<strong class="cg-caption">{name}</strong>
+			</span>
+			<span class="cg-body">
+				<span class="cg-copy">{copy}</span>
+				<span class="cg-action"
+					>{ui.openMap}<svg viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M5 12h14m-5-5 5 5-5 5" /></svg
+					></span
+				>
+			</span>
+		</a>
+	{:else}
+		{@const detail = localized(card.detail, locale)}
+		{@const action = localized(card.action, locale)}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a
+			class="cg-feature"
+			data-cg-card
+			data-cg-id={card.id}
+			data-cg-index={index}
+			data-cg-ring={card.ring}
+			data-cg-radius="12px"
+			data-cg-active={active}
+			data-cg-leaving={departing}
+			href={card.link}
+			target="_blank"
+			rel="external noopener noreferrer"
+			aria-label={`${name} ${ui.openNewTab}`}
+			aria-hidden={departing}
+			tabindex={departing ? -1 : undefined}
+			style={`--accent: ${card.accent}; --panel: ${card.panel}`}
+			hidden={!shown}
+		>
+			<span class="cg-name">
+				<span class="cg-label">{name}</span>
+				<span class="cg-arrow" aria-hidden="true">↗</span>
+			</span>
+			{#if card.video}
+				<video
+					class="cg-media"
+					src={media(card.video)}
+					poster={media(card.image)}
+					autoplay={!inDialog && (mode === 'all' || active)}
+					preload={inDialog || !active ? 'none' : 'auto'}
+					muted
+					loop
+					playsinline
+					aria-hidden="true"
+				></video>
+			{:else}
+				<span class="cg-media cg-picture" style={`--image: url("${media(card.image)}")`}>
+					<img src={media(card.image)} alt="" decoding="async" />
+				</span>
+			{/if}
+			<span class="cg-feature-body">
+				{#if !card.inline}
+					<span class="cg-detail">{detail}</span>
+				{/if}
+				<span class={['cg-feature-action', card.inline && 'cg-wide']}>
+					{card.inline ? detail : action}
+				</span>
+			</span>
+		</a>
+	{/if}
+{/snippet}
+
 <div
 	class="curma-games"
 	role="group"
@@ -159,7 +278,13 @@
 	{/if}
 
 	{#if cards.length > 1 && (mode === 'loop' || mode === 'random')}
-		<button class="cg-expand" type="button" data-cg-expand aria-label={ui.expandTitle}>
+		<button
+			class="cg-expand"
+			type="button"
+			data-cg-expand
+			aria-label={ui.expandTitle}
+			onclick={openDialog}
+		>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
 			</svg>
@@ -168,100 +293,24 @@
 	{/if}
 
 	{#each cards as card, index (card.id)}
-		{@const active = mode === 'all' || index === current}
-		{@const shown = mode === 'all' || active || index === leaving}
-		{@const departing = mode !== 'all' && index === leaving}
-		{@const name = cardName(card)}
-		{#if card.kind === 'map'}
-			{@const badge = localized(card.badge, locale)}
-			{@const copy = localized(card.copy, locale)}
-			<!-- Every service destination is an absolute external URL. -->
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a
-				class="cg-map"
-				data-map={card.id}
-				data-cg-card
-				data-cg-id={card.id}
-				data-cg-index={index}
-				data-cg-ring={card.ring}
-				data-cg-radius="16px"
-				data-cg-active={active}
-				data-cg-leaving={departing}
-				href={card.link}
-				target="_blank"
-				rel="external noopener noreferrer"
-				aria-label={`${name} ${ui.openNewTab}`}
-				aria-hidden={departing}
-				tabindex={departing ? -1 : undefined}
-				hidden={!shown}
-			>
-				<span class="cg-cover">
-					<img class="cg-art" src={media(card.image)} alt="" decoding="async" />
-					<span class="cg-scrim"></span>
-					<span class="cg-badge">{badge}</span>
-					<strong class="cg-caption">{name}</strong>
-				</span>
-				<span class="cg-body">
-					<span class="cg-copy">{copy}</span>
-					<span class="cg-action"
-						>{ui.openMap}<svg viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M5 12h14m-5-5 5 5-5 5" /></svg
-						></span
-					>
-				</span>
-			</a>
-		{:else}
-			{@const detail = localized(card.detail, locale)}
-			{@const action = localized(card.action, locale)}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a
-				class="cg-feature"
-				data-cg-card
-				data-cg-id={card.id}
-				data-cg-index={index}
-				data-cg-ring={card.ring}
-				data-cg-radius="12px"
-				data-cg-active={active}
-				data-cg-leaving={departing}
-				href={card.link}
-				target="_blank"
-				rel="external noopener noreferrer"
-				aria-label={`${name} ${ui.openNewTab}`}
-				aria-hidden={departing}
-				tabindex={departing ? -1 : undefined}
-				style={`--accent: ${card.accent}; --panel: ${card.panel}`}
-				hidden={!shown}
-			>
-				<span class="cg-name">
-					<span class="cg-label">{name}</span>
-					<span class="cg-arrow" aria-hidden="true">↗</span>
-				</span>
-				{#if card.video}
-					<video
-						class="cg-media"
-						src={media(card.video)}
-						poster={media(card.image)}
-						autoplay={mode === 'all' || active}
-						preload={active ? 'auto' : 'none'}
-						muted
-						loop
-						playsinline
-						aria-hidden="true"
-					></video>
-				{:else}
-					<span class="cg-media cg-picture" style={`--image: url("${media(card.image)}")`}>
-						<img src={media(card.image)} alt="" decoding="async" />
-					</span>
-				{/if}
-				<span class="cg-feature-body">
-					{#if !card.inline}
-						<span class="cg-detail">{detail}</span>
-					{/if}
-					<span class={['cg-feature-action', card.inline && 'cg-wide']}>
-						{card.inline ? detail : action}
-					</span>
-				</span>
-			</a>
-		{/if}
+		{@render cardView(card, index, false)}
 	{/each}
 </div>
+
+{#if cards.length > 1 && (mode === 'loop' || mode === 'random')}
+	<dialog class="cg-dialog" bind:this={dialog} onclick={onDialogClick} aria-label={dialogTitle}>
+		<div class="cg-dialog-panel">
+			<div class="cg-dialog-head">
+				<h2>{dialogTitle}</h2>
+				<button type="button" class="cg-dialog-close" aria-label={ui.close} onclick={closeDialog}>
+					×
+				</button>
+			</div>
+			<div class="curma-games cg-dialog-grid">
+				{#each dialogEntries as { card, index } (card.id)}
+					{@render cardView(card, index, true)}
+				{/each}
+			</div>
+		</div>
+	</dialog>
+{/if}

@@ -202,6 +202,34 @@ export const mapCards: MapCard[] = [
 		link: 'https://tlnd.cc/nikke',
 		image: 'game-covers/nikke.webp',
 		ring: '#ffe58f'
+	},
+	{
+		kind: 'map',
+		id: 'sp',
+		name: {
+			ko: '실버팰리스 맵스',
+			en: 'Silver Palace Maps',
+			ja: '白銀の城マップ',
+			zh: '白银之城地图',
+			'zh-tw': '白銀之城地圖'
+		},
+		badge: {
+			ko: '실버팰리스 월드맵',
+			en: 'Silver Palace World Map',
+			ja: '白銀の城ワールドマップ',
+			zh: '白银之城世界地图',
+			'zh-tw': '白銀之城世界地圖'
+		},
+		copy: {
+			ko: '지역·수집 위치를 한눈에',
+			en: 'Regions and collectibles at a glance',
+			ja: '地域・収集位置をひと目で',
+			zh: '区域与收集位置一览',
+			'zh-tw': '區域與收集位置一覽'
+		},
+		link: 'https://tlnd.cc/sp',
+		image: 'game-covers/sp.webp',
+		ring: '#d9dcef'
 	}
 ];
 
