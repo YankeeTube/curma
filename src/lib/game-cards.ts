@@ -230,6 +230,34 @@ export const mapCards: MapCard[] = [
 		link: 'https://tlnd.cc/sp',
 		image: 'game-covers/sp.webp',
 		ring: '#d9dcef'
+	},
+	{
+		kind: 'map',
+		id: 'loa',
+		name: {
+			ko: '로아 맵스',
+			en: 'Loa Maps',
+			ja: 'ロアマップス',
+			zh: '罗阿地图',
+			'zh-tw': '羅阿地圖'
+		},
+		badge: {
+			ko: '로스트아크 월드맵',
+			en: 'Lost Ark World Map',
+			ja: 'ロストアーク ワールドマップ',
+			zh: '命运方舟世界地图',
+			'zh-tw': '命運方舟世界地圖'
+		},
+		copy: {
+			ko: '대륙별 지도와 지명을 한눈에',
+			en: 'Continents, zones and place names at a glance',
+			ja: '大陸別の地図と地名をひと目で',
+			zh: '大洲地图与地名一览',
+			'zh-tw': '大洲地圖與地名一覽'
+		},
+		link: 'https://tlnd.cc/loa',
+		image: 'game-covers/loa.webp',
+		ring: '#e8c36f'
 	}
 ];
 

@@ -13,7 +13,7 @@
 	var loading = typeof WeakSet === 'function' ? new WeakSet() : null;
 
 	var LOCALES = ['ko', 'en', 'ja', 'zh', 'zh-tw'];
-	var CARD_IDS = ['nte', 'azure', 'mongil', 'nikke', 'sp', 'czn', 'assets'];
+	var CARD_IDS = ['nte', 'azure', 'mongil', 'nikke', 'sp', 'loa', 'czn', 'assets'];
 
 	var TEXT = {
 		ko: { expandTitle: '배너 전체 보기', randomTitle: '랜덤 배너 전체', close: '닫기' },

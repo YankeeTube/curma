@@ -125,7 +125,7 @@ curma 안에서는 컴포넌트를 직접 쓸 수 있습니다.
 - `data-mode="loop"`(기본): 카드 순서대로 순환합니다.
 - `data-mode="random"`: 매번 다른 카드를 무작위로 선택합니다.
 - `data-mode="single"`: 로테이션 없이 한 장만 고정 노출합니다. `data-card="azure"`처럼 카드 ID를 지정하거나 `data-card="random"`으로 한 장을 무작위 선택합니다.
-- `data-card`: `single` 모드에서 사용할 카드 ID입니다. `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`, `random`을 지원합니다.
+- `data-card`: `single` 모드에서 사용할 카드 ID입니다. `nte`, `azure`, `mongil`, `nikke`, `sp`, `loa`, `czn`, `assets`, `random`을 지원합니다.
 - `data-exclude`: `random` 또는 `single`의 랜덤 선택에서 제외할 카드 ID입니다. 쉼표로 구분합니다. 예: `data-exclude="nte,mongil"`
 - `data-interval`: 전환 간격(ms)입니다. 기본 `5000`, 최소 `1000`입니다. `0`이면 자동 전환 없이 한 장만 보여주며, `random`이면 페이지를 열 때마다 무작위로 한 장을 고릅니다.
 - `data-lang="en"`: 위젯 언어를 바꿉니다. `ko`, `en`, `ja`, `zh`, `zh-tw`를 지원합니다. `data-src`가 `/embed/games`면 `games.js`가 `/embed/games/en` 조각으로 다시 가져오고, `data-src`에 이미 언어가 있으면 그 값을 덮어씁니다. `data-lang`을 바꾸면 자동으로 다시 불러오며, `window.CurmaGames.refresh(host)`로 수동 갱신도 가능합니다. `data-locale`, `data-language`도 같은 별칭으로 동작합니다.
@@ -167,7 +167,7 @@ const banner = await (await fetch('https://curma.cc/embed/games/azure')).text();
 const bannerEn = await (await fetch('https://curma.cc/embed/games/azure/en')).text();
 ```
 
-- 카드 ID: `nte`, `azure`, `mongil`, `nikke`, `czn`, `assets`
+- 카드 ID: `nte`, `azure`, `mongil`, `nikke`, `sp`, `loa`, `czn`, `assets`
 - 언어별 단일 배너: `/embed/games/{id}/{locale}` (예: `/embed/games/azure/en`, `/embed/games/nte/ja`)
 - 응답은 HTML 조각이므로 `{@html}` 또는 innerHTML로 넣으면 됩니다.
 
