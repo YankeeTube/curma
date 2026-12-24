@@ -286,6 +286,31 @@ export const services: Service[] = [
 		}
 	},
 	{
+		id: 'loa-maps',
+		category: 'maps',
+		order: 55,
+		status: 'live',
+		url: 'https://tlnd.cc/loa',
+		domain: 'tlnd.cc/loa',
+		icon: 'icons/map.svg',
+		tone: 'amber',
+		media: { type: 'image', src: '/game-covers/loa.webp' },
+		name: {
+			ko: '로아 맵스',
+			en: 'Loa Maps',
+			ja: 'ロアマップス',
+			zh: '罗阿地图',
+			'zh-tw': '羅阿地圖'
+		},
+		description: {
+			ko: '로스트아크 대륙별 지도와 지명을 한눈에',
+			en: 'Lost Ark continents, zones and place names at a glance',
+			ja: 'ロストアークの大陸別地図と地名をひと目で',
+			zh: '命运方舟大洲地图与地名一览',
+			'zh-tw': '命運方舟大洲地圖與地名一覽'
+		}
+	},
+	{
 		id: 'redeem',
 		category: 'tools',
 		order: 80,
@@ -442,6 +467,7 @@ const legacyOrder = [
 	'nte-maps',
 	'mongil-maps',
 	'nikke-maps',
+	'loa-maps',
 	'nikke-assets',
 	'czn',
 	'tlnd',
@@ -467,6 +493,7 @@ const legacyIcons: Record<string, LegacyIcon> = {
 	'nte-maps': 'icons/map.svg',
 	'mongil-maps': 'icons/forest.svg',
 	'nikke-maps': 'icons/map.svg',
+	'loa-maps': 'icons/map.svg',
 	'nikke-assets': 'icons/image.svg',
 	czn: 'icons/cards.svg',
 	tlnd: 'icons/tools.svg',
